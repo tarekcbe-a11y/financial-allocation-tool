@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>حاسبة التخطيط المالي وتوزيع المدخرات الذكية</title>
+    <style>
+        :root { --secondary: #d4af37; --bg: #0b0f19; --card-bg: #111827; --inner-bg: #1f2937; --text: #f9fafb; }
+        body { font-family: sans-serif; background-color: var(--bg); color: var(--text); padding: 20px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; margin: 0; box-sizing: border-box; }
+        
+        /* جعل الحاوية تتكيف تماماً مع محتواها بدون فراغات زائدة */
+        .container { width: 100%; max-width: 520px; background: var(--card-bg); padding: 20px; border-radius: 16px; border: 2px solid var(--secondary); box-sizing: border-box; }
+        
+        .header { text-align: center; margin-bottom: 20px; }
+        .group-name { color: var(--secondary); font-weight: bold; font-size: 18px; margin-bottom: 4px; }
+        .tool-name { color: #e5e7eb; font-size: 13px; font-weight: 600; }
+        
+        .persona-grid { display: grid; gap: 10px; margin-bottom: 15px; }
+        .persona-card { background: var(--inner-bg); padding: 14px; border-radius: 10px; border: 2px solid #374151; cursor: pointer; text-align: center; font-weight: bold; font-size: 14px; transition: 0.3s; }
+        .persona-card.active { border-color: var(--secondary); background: #252f3f; color: var(--secondary); }
+        
+        .btn-calc { width: 100%; padding: 14px; background: var(--secondary); color: #0b0f19; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 5px; font-size: 15px; }
+        
+        .result-panel { margin-top: 20px; display: none; background: #161e2e; padding: 15px; border-radius: 10px; }
+        .res-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #374151; padding: 10px 0; font-size: 13.5px; font-weight: bold; }
+        
+        .res-right { display: flex; align-items: center; gap: 6px; }
+        .res-title { color: var(--text); }
+        .res-pct { color: var(--secondary); font-size: 12px; }
+        .res-left { display: flex; align-items: center; gap: 4px; color: white; }
+        
+        .sub-row { background: #111827; padding: 8px 12px; font-size: 12px; border-bottom: 1px dashed #374151; color: #9ca3af; display: flex; justify-content: space-between; }
+        
+        .btn-reset { width: 100%; padding: 8px; background: #374151; color: #f9fafb; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 12px; font-size: 12px; transition: 0.2s; }
+        .btn-reset:hover { background: #4b5563; }
+
+        .footer { margin-top: 20px; padding-top: 5px; text-align: center; color: var(--secondary); font-weight: bold; font-size: 13px; border-top: 1px solid #1f2937; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="group-name">جروب عملاء البنوك المصرية 🛡️</div>
+        <div class="tool-name">حاسبة التخطيط المالي وتوزيع المدخرات الذكية</div>
+    </div>
+
+    <input type="text" id="amount" placeholder="أدخل إجمالي المبلغ (ج.م)" oninput="this.value=this.value.replace(/,/g,'').replace(/\B(?=(\d{3})+(?!\d))/g,',')" style="width:100%; padding:12px; background:#1f2937; border:1px solid #374151; border-radius:8px; color:white; text-align:center; box-sizing:border-box; margin-bottom:15px;">
+
+    <div class="persona-grid">
+        <div class="persona-card active" onclick="selectPersona(this, 'conservative')">🛡️ مستثمر متحفظ</div>
+        <div class="persona-card" onclick="selectPersona(this, 'balanced')">⚖️ مستثمر متوازن</div>
+        <div class="persona-card" onclick="selectPersona(this, 'ambitious')">🚀 مستثمر طموح</div>
+    </div>
+
+    <button class="btn-calc" id="calcBtn">احسب خطتك وتوزيع الأصول الاحترافي</button>
+
+    <div id="results" class="result-panel">
+        <!-- أذون الخزانة -->
+        <div class="res-row" id="bills-row">
+            <div class="res-right"><span class="res-title">أذون الخزانة</span><span id="pct-b" class="res-pct"></span></div>
+            <div class="res-left"><span id="res-b"></span> ج.م</div>
+        </div>
+        
+        <!-- الأوراق المالية والأسهم -->
+        <div class="res-row" id="stocks-row">
+            <div class="res-right"><span class="res-title">الأوراق المالية والأسهم</span><span id="pct-s" class="res-pct"></span></div>
+            <div class="res-left"><span id="res-s"></span> ج.م</div>
+        </div>
+
+        <!-- وعاء السيولة الكلي -->
+        <div class="res-row" style="background: #1f2937; border-top: 2px solid var(--secondary);" id="cash-main-row">
+            <div class="res-right"><span class="res-title" id="cash-main-title" style="color:var(--secondary);">إجمالي وعاء السيولة والكاش</span><span id="pct-c" class="res-pct"></span></div>
+            <div class="res-left"><span id="res-c"></span> ج.م</div>
+        </div>
+
+        <!-- تفاصيل الأوعية الآمنة -->
+        <div class="sub-row">
+            <span id="label-cert">📌 الشهادات الادخارية الثابتة</span>
+            <div><span id="res-cert"></span> ج.م</div>
+        </div>
+        <div class="sub-row">
+            <span id="label-funds">📌 صناديق الاستثمار النقدية</span>
+            <div><span id="res-funds"></span> ج.م</div>
+        </div>
+        <div class="sub-row" style="border-bottom: none;">
+            <span id="label-free">📌 كاش حر للطوارئ والفرص</span>
+            <div><span id="res-free"></span> ج.م</div>
+        </div>
+
+        <!-- زر العودة وإغلاق القائمة -->
+        <button class="btn-reset" id="resetBtn">إغلاق النتائج وتفريغ المبلغ 🔄</button>
+    </div>
+
+    <div class="footer">Developed by Tarek Metwally</div>
+</div>
+
+<script>
+    let currentType = 'conservative';
+
+    function selectPersona(el, t) {
+        document.querySelectorAll('.persona-card').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+        currentType = t;
+    }
+
+    document.getElementById('calcBtn').addEventListener('click', function() {
+        let amtInput = document.getElementById('amount').value.replace(/,/g, '');
+        let amt = parseFloat(amtInput) || 0;
+        
+        if (amt <= 0) {
+            alert('برجاء إدخال المبلغ الإجمالي بشكل صحيح');
+            return;
+        }
+
+        let config = {
+            conservative: { b: 0.00, s: 0.00, c: 1.00 },
+            balanced:     { b: 0.50, s: 0.30, c: 0.20 },
+            ambitious:    { b: 0.30, s: 0.50, c: 0.20 }
+        };
+        let cfg = config[currentType];
+
+        let billsRow = document.getElementById('bills-row');
+        let stocksRow = document.getElementById('stocks-row');
+        let cashMainRow = document.getElementById('cash-main-row');
+
+        if (cfg.b > 0) {
+            billsRow.style.display = 'flex';
+            document.getElementById('pct-b').innerText = `(${Math.round(cfg.b * 100)}%)`;
+            document.getElementById('res-b').innerText = (amt * cfg.b).toLocaleString();
+        } else {
+            billsRow.style.display = 'none';
+        }
+
+        if (cfg.s > 0) {
+            stocksRow.style.display = 'flex';
+            document.getElementById('pct-s').innerText = `(${Math.round(cfg.s * 100)}%)`;
+            document.getElementById('res-s').innerText = (amt * cfg.s).toLocaleString();
+        } else {
+            stocksRow.style.display = 'none';
+        }
+
+        let cashTotalVal = amt * cfg.c;
+
+        if (currentType === 'conservative') {
+            cashMainRow.style.display = 'flex';
+            document.getElementById('cash-main-title').innerText = 'إجمالي المحفظة الآمنة (100%)';
+            document.getElementById('pct-c').innerText = '(100%)';
+            document.getElementById('res-c').innerText = cashTotalVal.toLocaleString();
+
+            document.getElementById('res-cert').innerText = (cashTotalVal * 0.50).toLocaleString();
+            document.getElementById('res-funds').innerText = (cashTotalVal * 0.30).toLocaleString();
+            document.getElementById('res-free').innerText = (cashTotalVal * 0.20).toLocaleString();
+        } else {
+            cashMainRow.style.display = 'flex';
+            document.getElementById('cash-main-title').innerText = 'إجمالي وعاء السيولة والكاش';
+            document.getElementById('pct-c').innerText = `(${Math.round(cfg.c * 100)}%)`;
+            document.getElementById('res-c').innerText = cashTotalVal.toLocaleString();
+
+            document.getElementById('res-cert').innerText = (cashTotalVal * 0.40).toLocaleString();
+            document.getElementById('res-funds').innerText = (cashTotalVal * 0.40).toLocaleString();
+            document.getElementById('res-free').innerText = (cashTotalVal * 0.20).toLocaleString();
+        }
+
+        document.getElementById('results').style.display = 'block';
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', function() {
+        document.getElementById('amount').value = '';
+        document.getElementById('results').style.display = 'none';
+    });
+</script>
+</body>
+</html>
