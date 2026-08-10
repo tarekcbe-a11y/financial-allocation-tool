@@ -5,35 +5,53 @@
     <title>حاسبة التخطيط المالي وتوزيع المدخرات الذكية</title>
     <style>
         :root { --secondary: #d4af37; --bg: #0b0f19; --card-bg: #111827; --inner-bg: #1f2937; --text: #f9fafb; }
-        body { font-family: sans-serif; background-color: var(--bg); color: var(--text); padding: 15px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; margin: 0; box-sizing: border-box; }
+        body { font-family: sans-serif; background-color: var(--bg); color: var(--text); padding: 10px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; margin: 0; box-sizing: border-box; }
         
-        /* زيادة العرض الأقصى والحشو لتكون الأداة أكبر وأوضح على الشاشة */
-        .container { width: 100%; max-width: 680px; background: var(--card-bg); padding: 25px; border-radius: 18px; border: 2px solid var(--secondary); box-sizing: border-box; }
+        /* زيادة العرض الأقصى لتكون الأداة أكبر وأقوى على الشاشة */
+        .container { width: 100%; max-width: 740px; background: var(--card-bg); padding: 30px; border-radius: 20px; border: 2px solid var(--secondary); box-sizing: border-box; }
         
-        .header { text-align: center; margin-bottom: 22px; }
-        .group-name { color: var(--secondary); font-weight: bold; font-size: 20px; margin-bottom: 6px; }
-        .tool-name { color: #e5e7eb; font-size: 14px; font-weight: 600; }
+        .header { text-align: center; margin-bottom: 25px; }
+        .group-name { color: var(--secondary); font-weight: bold; font-size: 22px; margin-bottom: 8px; }
+        .tool-name { color: #e5e7eb; font-size: 15px; font-weight: 600; }
         
-        .persona-grid { display: grid; gap: 12px; margin-bottom: 18px; }
-        .persona-card { background: var(--inner-bg); padding: 16px; border-radius: 12px; border: 2px solid #374151; cursor: pointer; text-align: center; font-weight: bold; font-size: 15px; transition: 0.3s; }
+        /* تثبيت خانة الإدخال ومنع اهتزازها أو حركتها عند الكتابة */
+        .amount-input {
+            width: 100%;
+            padding: 16px;
+            background: var(--inner-bg);
+            border: 2px solid #374151;
+            border-radius: 12px;
+            color: white;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+            outline: none;
+            direction: rtl;
+        }
+        .amount-input:focus { border-color: var(--secondary); }
+
+        .persona-grid { display: grid; gap: 14px; margin-bottom: 20px; }
+        .persona-card { background: var(--inner-bg); padding: 18px; border-radius: 12px; border: 2px solid #374151; cursor: pointer; text-align: center; font-weight: bold; font-size: 16px; transition: 0.3s; }
         .persona-card.active { border-color: var(--secondary); background: #252f3f; color: var(--secondary); }
         
-        .btn-calc { width: 100%; padding: 16px; background: var(--secondary); color: #0b0f19; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 5px; font-size: 16px; }
+        .btn-calc { width: 100%; padding: 18px; background: var(--secondary); color: #0b0f19; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; margin-top: 5px; font-size: 17px; }
         
-        .result-panel { margin-top: 22px; display: none; background: #161e2e; padding: 18px; border-radius: 12px; }
-        .res-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #374151; padding: 12px 0; font-size: 14.5px; font-weight: bold; }
+        .result-panel { margin-top: 25px; display: none; background: #161e2e; padding: 20px; border-radius: 14px; }
+        .res-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #374151; padding: 14px 0; font-size: 15px; font-weight: bold; }
         
         .res-right { display: flex; align-items: center; gap: 8px; }
         .res-title { color: var(--text); }
-        .res-pct { color: var(--secondary); font-size: 13px; }
+        .res-pct { color: var(--secondary); font-size: 14px; }
         .res-left { display: flex; align-items: center; gap: 4px; color: white; }
         
-        .sub-row { background: #111827; padding: 10px 14px; font-size: 13px; border-bottom: 1px dashed #374151; color: #9ca3af; display: flex; justify-content: space-between; }
+        .sub-row { background: #111827; padding: 12px 16px; font-size: 14px; border-bottom: 1px dashed #374151; color: #9ca3af; display: flex; justify-content: space-between; }
         
-        .btn-reset { width: 100%; padding: 10px; background: #374151; color: #f9fafb; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 15px; font-size: 13px; transition: 0.2s; }
+        .btn-reset { width: 100%; padding: 12px; background: #374151; color: #f9fafb; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 18px; font-size: 14px; transition: 0.2s; }
         .btn-reset:hover { background: #4b5563; }
 
-        .footer { margin-top: 22px; padding-top: 8px; text-align: center; color: var(--secondary); font-weight: bold; font-size: 14px; border-top: 1px solid #1f2937; }
+        .footer { margin-top: 25px; padding-top: 10px; text-align: center; color: var(--secondary); font-weight: bold; font-size: 15px; border-top: 1px solid #1f2937; }
     </style>
 </head>
 <body>
@@ -44,7 +62,7 @@
         <div class="tool-name">حاسبة التخطيط المالي وتوزيع المدخرات الذكية</div>
     </div>
 
-    <input type="text" id="amount" placeholder="أدخل إجمالي المبلغ (ج.م)" oninput="this.value=this.value.replace(/,/g,'').replace(/\B(?=(\d{3})+(?!\d))/g,',')" style="width:100%; padding:14px; background:#1f2937; border:1px solid #374151; border-radius:10px; color:white; text-align:center; font-size:15px; box-sizing:border-box; margin-bottom:18px;">
+    <input type="text" id="amount" class="amount-input" placeholder="أدخل إجمالي المبلغ (ج.م)" oninput="formatAmount(this)">
 
     <div class="persona-grid">
         <div class="persona-card active" onclick="selectPersona(this, 'conservative')">🛡️ مستثمر متحفظ</div>
@@ -101,6 +119,15 @@
         document.querySelectorAll('.persona-card').forEach(c => c.classList.remove('active'));
         el.classList.add('active');
         currentType = t;
+    }
+
+    function formatAmount(input) {
+        let val = input.value.replace(/,/g, '').replace(/[^\d]/g, '');
+        if (val) {
+            input.value = Number(val).toLocaleString();
+        } else {
+            input.value = '';
+        }
     }
 
     document.getElementById('calcBtn').addEventListener('click', function() {
