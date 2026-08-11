@@ -7,14 +7,13 @@
         :root { --secondary: #d4af37; --bg: #0b0f19; --card-bg: #111827; --inner-bg: #1f2937; --text: #f9fafb; }
         body { font-family: sans-serif; background-color: var(--bg); color: var(--text); padding: 10px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; margin: 0; box-sizing: border-box; }
         
-        /* تكبير الشاشة بالكامل وعرض أكبر بكتير */
         .container { width: 100%; max-width: 900px; background: var(--card-bg); padding: 40px; border-radius: 24px; border: 3px solid var(--secondary); box-sizing: border-box; }
         
-        .header { text-align: center; margin-bottom: 30px; }
-        .group-name { color: var(--secondary); font-weight: bold; font-size: 26px; margin-bottom: 10px; }
-        .tool-name { color: #e5e7eb; font-size: 17px; font-weight: 600; }
+        .header { text-align: center; margin-bottom: 25px; }
+        .group-name { color: var(--secondary); font-weight: bold; font-size: 26px; margin-bottom: 8px; }
+        .tool-name { color: #e5e7eb; font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+        .badge-guideline { display: inline-block; background: #1f2937; color: var(--secondary); padding: 4px 12px; border-radius: 20px; font-size: 12px; border: 1px solid var(--secondary); font-weight: bold; }
         
-        /* تثبيت خانة الإدخال بحجم كبير جداً وثابت بدون حركة */
         .amount-input {
             width: 100%;
             padding: 22px;
@@ -51,7 +50,7 @@
         .btn-reset { width: 100%; padding: 15px; background: #374151; color: #f9fafb; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; margin-top: 22px; font-size: 16px; transition: 0.2s; }
         .btn-reset:hover { background: #4b5563; }
 
-        .footer { margin-top: 30px; padding-top: 12px; text-align: center; color: var(--secondary); font-weight: bold; font-size: 17px; border-top: 1px solid #1f2937; }
+        .footer { margin-top: 25px; padding-top: 12px; text-align: center; color: var(--secondary); font-weight: bold; font-size: 17px; border-top: 1px solid #1f2937; }
     </style>
 </head>
 <body>
@@ -60,6 +59,7 @@
     <div class="header">
         <div class="group-name">جروب عملاء البنوك المصرية 🛡️</div>
         <div class="tool-name">حاسبة التخطيط المالي وتوزيع المدخرات الذكية</div>
+        <div class="badge-guideline">⚠️ بيانات استرشادية فقط</div>
     </div>
 
     <input type="text" id="amount" class="amount-input" placeholder="أدخل إجمالي المبلغ (ج.م)" oninput="formatAmount(this)">
